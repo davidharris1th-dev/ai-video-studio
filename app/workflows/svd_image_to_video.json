@@ -1,0 +1,70 @@
+{
+  "id": "svd_image_to_video",
+  "name": "Stable Video Diffusion · Image to Video",
+  "description": "Animate any image with Stable Video Diffusion XT. Upload a photo and watch it come alive. Runs on ~10 GB VRAM.",
+  "kind": "image_to_video",
+  "checkpoint_hint": "svd_xt_1_1.safetensors in models/checkpoints, clip_vision_g.safetensors in models/clip_vision",
+  "graph": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {"ckpt_name": "{{ckpt_name}}"}
+    },
+    "2": {
+      "class_type": "CLIPVisionLoader",
+      "inputs": {"clip_name": "{{clip_vision_name}}"}
+    },
+    "3": {
+      "class_type": "LoadImage",
+      "inputs": {"image": "{{init_image}}"}
+    },
+    "4": {
+      "class_type": "CLIPVisionEncode",
+      "inputs": {"clip_vision": ["2", 0], "image": ["3", 0], "crop": "center"}
+    },
+    "5": {
+      "class_type": "SVD_img2vid_Conditioning",
+      "inputs": {
+        "clip_vision": ["4", 0],
+        "init_image": ["3", 0],
+        "vae": ["1", 2],
+        "width": "{{width}}",
+        "height": "{{height}}",
+        "video_frames": "{{length}}",
+        "motion_bucket_id": 127,
+        "fps": "{{fps}}",
+        "augmentation_level": 0.0
+      }
+    },
+    "6": {
+      "class_type": "VideoLinearCFGGuidance",
+      "inputs": {"model": ["1", 0], "min_cfg": 1.0}
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": ["6", 0],
+        "positive": ["5", 0],
+        "negative": ["5", 1],
+        "latent_image": ["5", 2],
+        "seed": "{{seed}}",
+        "steps": "{{steps}}",
+        "cfg": 2.5,
+        "sampler_name": "euler",
+        "scheduler": "karras",
+        "denoise": 1.0
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {"samples": ["7", 0], "vae": ["1", 2]}
+    },
+    "9": {
+      "class_type": "CreateVideo",
+      "inputs": {"images": ["8", 0], "fps": "{{fps}}"}
+    },
+    "10": {
+      "class_type": "SaveVideo",
+      "inputs": {"video": ["9", 0], "filename_prefix": "studio/svd_i2v", "format": "auto", "codec": "auto"}
+    }
+  }
+}

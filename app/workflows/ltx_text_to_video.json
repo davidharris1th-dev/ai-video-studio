@@ -1,0 +1,56 @@
+{
+  "id": "ltx_text_to_video",
+  "name": "LTX-Video · Text to Video",
+  "description": "Fast, high-quality text-to-video from Lightricks. Great default for most prompts. Runs on 8–12 GB VRAM.",
+  "kind": "text_to_video",
+  "checkpoint_hint": "ltxv-2B-0.9.6-distilled.safetensors (put in ComfyUI/models/checkpoints)",
+  "graph": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {"ckpt_name": "{{ckpt_name}}"}
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"clip": ["1", 0], "text": "{{prompt}}"}
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {"clip": ["1", 0], "text": "{{negative_prompt}}"}
+    },
+    "4": {
+      "class_type": "LTXVConditioning",
+      "inputs": {"positive": ["2", 0], "negative": ["3", 0], "frame_rate": "{{fps}}"}
+    },
+    "5": {
+      "class_type": "EmptyLTXVLatentVideo",
+      "inputs": {"width": "{{width}}", "height": "{{height}}", "length": "{{length}}", "batch_size": 1}
+    },
+    "6": {
+      "class_type": "KSampler",
+      "inputs": {
+        "model": ["1", 0],
+        "positive": ["4", 0],
+        "negative": ["4", 1],
+        "latent_image": ["5", 0],
+        "seed": "{{seed}}",
+        "steps": "{{steps}}",
+        "cfg": "{{cfg}}",
+        "sampler_name": "dpmpp_2m",
+        "scheduler": "beta",
+        "denoise": 1.0
+      }
+    },
+    "7": {
+      "class_type": "VAEDecode",
+      "inputs": {"samples": ["6", 0], "vae": ["1", 2]}
+    },
+    "8": {
+      "class_type": "CreateVideo",
+      "inputs": {"images": ["7", 0], "fps": "{{fps}}"}
+    },
+    "9": {
+      "class_type": "SaveVideo",
+      "inputs": {"video": ["8", 0], "filename_prefix": "studio/ltx_t2v", "format": "auto", "codec": "auto"}
+    }
+  }
+}

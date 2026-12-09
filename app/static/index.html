@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🎬</span>
+        <div>
+          <h1>AI Video Studio</h1>
+          <p class="tagline">Local · Free · No credits</p>
+        </div>
+      </div>
+      <div id="backend-status" class="backend-status"><span class="dot"></span> Checking ComfyUI…</div>
+    </header>
+
+    <main class="layout">
+      <!-- LEFT: creation panel -->
+      <section class="panel creator">
+        <h2>Create</h2>
+
+        <div id="workflow-list" class="workflow-list" aria-label="Generation mode"></div>
+
+        <div id="upload-zone" class="upload-zone hidden">
+          <label for="image-input" class="upload-label">
+            <strong>Drop or choose an image</strong><span>to animate (JPEG / PNG / WebP)</span>
+          </label>
+          <input type="file" id="image-input" accept="image/*" hidden />
+          <img id="image-preview" class="image-preview hidden" alt="Selected image preview" />
+        </div>
+
+        <label class="field-label" for="prompt">Prompt</label>
+        <textarea id="prompt" rows="4" placeholder="Cinematic drone shot over a neon-lit street at night, rain, reflections, slow dolly forward…"></textarea>
+
+        <label class="field-label" for="negative-prompt">Negative prompt</label>
+        <input id="negative-prompt" type="text" value="blurry, low quality, distorted, watermark" />
+
+        <details class="advanced">
+          <summary>Advanced settings</summary>
+          <div class="grid2">
+            <label>Width <input id="width" type="number" value="768" min="256" max="1920" step="32" /></label>
+            <label>Height <input id="height" type="number" value="512" min="256" max="1920" step="32" /></label>
+            <label>Frames <input id="frames" type="number" value="97" min="9" max="257" /></label>
+            <label>FPS <input id="fps" type="number" value="25" min="8" max="60" /></label>
+            <label>Steps <input id="steps" type="number" value="20" min="4" max="60" /></label>
+            <label>CFG <input id="cfg" type="number" value="3.0" min="1" max="15" step="0.1" /></label>
+            <label class="span2">Seed <input id="seed" type="number" placeholder="random" /></label>
+          </div>
+        </details>
+
+        <button id="generate-btn" class="btn-primary">✨ Generate</button>
+        <div id="setup-warning" class="setup-warning hidden"></div>
+
+        <div id="progress-card" class="progress-card hidden">
+          <div class="progress-row">
+            <span id="progress-label">Queued…</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: gallery -->
+      <section class="panel gallery">
+        <div class="gallery-head">
+          <h2>Gallery</h2>
+          <button id="refresh-gallery" class="btn-ghost">↻ Refresh</button>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+        <p id="gallery-empty" class="empty-note">No clips yet — your generations will appear here.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-inner">
+      <button id="lightbox-close" class="btn-ghost">✕ Close</button>
+      <div id="lightbox-media"></div>
+      <a id="lightbox-download" class="btn-primary" download>⬇ Download</a>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
